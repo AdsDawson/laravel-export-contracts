@@ -4,6 +4,8 @@ An export can finish successfully after a price calculation changes or an ID los
 
 Use one contract for one format. Compare two runs of your own exporter against the same fixture. A passing comparison only covers the checks you chose. It cannot establish that a marketplace will accept a feed or that an approved price is correct.
 
+For a complete first project, [create a price check with three files](https://dawsony.com/open-source/laravel-export-contracts#first-contract). The website also covers [installing the package](https://dawsony.com/open-source/laravel-export-contracts#requirements), [common problems](https://dawsony.com/open-source/laravel-export-contracts#troubleshooting) and [upgrading or removing it](https://dawsony.com/open-source/laravel-export-contracts#maintenance).
+
 [Run the examples](#run-the-examples) · [Choose rules](#choose-rules) · [Read each format](#read-each-format) · [Test a download](#test-a-download) · [Read a report](#read-a-report) · [Update a baseline](#update-a-baseline) · [Limits](#limits-and-data-handling)
 
 ## Run the examples
@@ -13,6 +15,10 @@ Install with Composer in your application. The core requires PHP 8.2 or later in
 ```sh
 composer require --dev dawsonyweb/laravel-export-contracts
 ```
+
+Check discovery with `php artisan help exports:compare`. If the command is missing, check that development packages are installed with `composer show dawsonyweb/laravel-export-contracts`. For apps that disable discovery, register `DawsonyWeb\ExportContracts\Laravel\ExportContractsServiceProvider::class` in `bootstrap/providers.php` only when the class exists. See the [manual registration example](../README.md#if-package-discovery-is-disabled). This keeps a production deployment using `--no-dev` from referencing a missing package.
+
+There are no migrations or settings to publish. Each export uses a JSON contract or equivalent PHP array. If you use Laravel Boost, run `php artisan boost:install` and choose the package guidelines and skill when offered.
 
 From the Laravel application root, point Artisan at the contract, the approved file and the candidate, in that order.
 
@@ -258,6 +264,13 @@ Positions count data records from 1, excluding headers. A quoted multiline recor
 | `field_changed` | A compared field changed value or state beyond the rule's allowance. |
 
 A malformed file, invalid baseline, duplicate identity or invalid row key raises `InvalidExport` in PHP. Artisan returns an error object such as `{"version":1,"status":"error","error":"Duplicate identity in actual record 3."}`. Branch on the status and issue kinds. Human messages may change.
+
+## Troubleshoot an unexpected result
+
+- **Missing and added rows together.** Compare the identity columns in both files. A spreadsheet can strip leading zeroes from SKU text. For repeated SKUs across sites, include the warehouse in the key.
+- **Several moved rows.** One insertion can shift every row after it. Keep `ordered` off when the supplier accepts any row order.
+- **Valid candidate but exit code 2.** Check the baseline and contract as well. You can run the comparison with the baseline as both arguments to check it independently. Check the temporary directory for available space and confirm both files are readable.
+- **A download test runs out of memory.** Write the export to a temporary file and call `ExportAssert::matches()` with its path. A streamed test response still buffers the body.
 
 ## Update a baseline
 

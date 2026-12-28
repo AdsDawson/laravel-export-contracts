@@ -8,7 +8,7 @@
     "support": {
         "issues": "https://github.com/AdsDawson/laravel-export-contracts/issues",
         "source": "https://github.com/AdsDawson/laravel-export-contracts",
-        "docs": "https://github.com/AdsDawson/laravel-export-contracts/blob/main/docs/guide.md"
+        "docs": "https://dawsony.com/open-source/laravel-export-contracts"
     },
     "require": {
         "php": "^8.2",
