@@ -1,0 +1,54 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        laravel: ['12', '13']
+        exclude:
+          - {php: '8.2', laravel: '13'}
+          - {php: '8.6', laravel: '12'}
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, iconv, pdo_sqlite, xml, mbstring
+          coverage: none
+          tools: composer:v2
+      - name: Validate and exercise standalone library
+        run: |
+          composer validate --strict
+          composer update --no-interaction --prefer-dist --no-progress
+          composer test
+          php -d memory_limit=32M tests/large.php
+      - name: Install in an empty Laravel app
+        env:
+          MAJOR: ${{ matrix.laravel }}
+        run: |
+          composer create-project laravel/laravel "$RUNNER_TEMP/app" "^$MAJOR.0" --no-scripts --no-interaction --no-progress
+          cd "$RUNNER_TEMP/app"
+          cp .env.example .env
+          php artisan key:generate
+          composer config repositories.export-contracts path "$GITHUB_WORKSPACE"
+          composer require --dev 'dawsonyweb/laravel-export-contracts:*@dev' --no-interaction --no-progress
+          cp "$GITHUB_WORKSPACE/tests/Feature/ExportDownloadTest.php" tests/Feature/
+          php artisan test tests/Feature/ExportDownloadTest.php
+          cd vendor/dawsonyweb/laravel-export-contracts/examples/shopping
+          php "$RUNNER_TEMP/app/artisan" exports:compare "$PWD/contract.json" "$PWD/approved.csv" "$PWD/reordered.csv" --json

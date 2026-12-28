@@ -1,0 +1,16 @@
+{
+  "data": {
+    "products": [
+      {
+        "item": { "code": "0042" },
+        "pricing": { "unit": 3.50 },
+        "listing": { "active": true, "subtitle": null }
+      },
+      {
+        "item": { "code": "0043" },
+        "pricing": { "unit": 5.95 },
+        "listing": { "active": false }
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "format": "tsv",
+  "key": ["warehouse", "sku"],
+  "headers": ["Site", "Item code", "On hand", "Count date", "Note"],
+  "nullMarker": "\\N",
+  "fields": {
+    "warehouse": { "path": "Site", "allowBlank": false },
+    "sku": { "path": "Item code", "allowBlank": false },
+    "quantity": { "path": "On hand", "type": "integer", "allowBlank": false },
+    "counted": { "path": "Count date", "type": "date", "compare": false, "allowBlank": false },
+    "note": { "path": "Note", "nullable": true }
+  }
+}

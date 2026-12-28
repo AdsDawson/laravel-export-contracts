@@ -1,0 +1,34 @@
+{
+    "name": "dawsonyweb/laravel-export-contracts",
+    "description": "Compare CSV, TSV, XML and JSON exports against an approved baseline with typed field rules, exact decimal prices and redacted CI reports for Laravel and PHP.",
+    "type": "library",
+    "keywords": ["laravel", "phpunit", "pest", "exports", "csv", "tsv", "xml", "json", "shopping-feed", "regression-testing", "contract-testing"],
+    "license": "MIT",
+    "authors": [{"name": "Adam Dawson", "homepage": "https://dawsony.com"}],
+    "support": {
+        "issues": "https://github.com/AdsDawson/laravel-export-contracts/issues",
+        "source": "https://github.com/AdsDawson/laravel-export-contracts",
+        "docs": "https://github.com/AdsDawson/laravel-export-contracts/blob/main/docs/guide.md"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-bcmath": "*",
+        "ext-iconv": "*",
+        "ext-pdo_sqlite": "*",
+        "ext-xml": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5.50 || ^12.5.12 || ^13.0"
+    },
+    "suggest": {
+        "laravel/framework": "Laravel 12 or 13 for the Artisan command and HTTP test helpers",
+        "phpunit/phpunit": "PHPUnit 11.5, 12 or 13 for ExportAssert (also usable from Pest)"
+    },
+    "autoload": {"psr-4": {"DawsonyWeb\\ExportContracts\\": "src/"}},
+    "autoload-dev": {"psr-4": {"DawsonyWeb\\ExportContracts\\Tests\\": "tests/"}, "exclude-from-classmap": ["/tests/Feature/"]},
+    "extra": {
+        "laravel": {"providers": ["DawsonyWeb\\ExportContracts\\Laravel\\ExportContractsServiceProvider"]}
+    },
+    "scripts": {"test": "phpunit"},
+    "config": {"sort-packages": true}
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "format": "xml",
+  "items": "feed.product",
+  "namespaces": { "p": "urn:example:products" },
+  "key": ["sku"],
+  "fields": {
+    "sku": { "path": "@sku", "allowBlank": false },
+    "price": { "path": "p:price", "type": "decimal", "scale": 2, "allowBlank": false },
+    "currency": { "path": "p:price.@currency", "type": "currency", "oneOf": ["GBP", "EUR"] }
+  }
+}

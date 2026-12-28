@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:shop="urn:example:products">
+  <product sku="0042">
+    <shop:price currency="EUR">3.50</shop:price>
+  </product>
+  <product sku="0043">
+    <shop:price currency="EUR">5.95</shop:price>
+  </product>
+</feed>

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "format": "json",
+  "items": "data.products",
+  "key": ["sku"],
+  "fields": {
+    "sku": { "path": "item.code", "allowBlank": false },
+    "unit_price": { "path": "pricing.unit", "type": "decimal", "scale": 2, "tolerance": "0.01" },
+    "active": { "path": "listing.active", "type": "boolean" },
+    "subtitle": { "path": "listing.subtitle", "required": false, "nullable": true }
+  }
+}

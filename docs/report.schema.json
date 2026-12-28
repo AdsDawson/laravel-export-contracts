@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Laravel Export Contracts v1 Artisan JSON output",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["version", "status", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"const": 1},
+        "status": {"const": "error"},
+        "error": {"type": "string", "minLength": 1}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "status", "counts", "issues", "omitted"],
+      "properties": {
+        "version": {"const": 1},
+        "status": {"enum": ["pass", "diff"]},
+        "counts": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/kind"},
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        },
+        "issues": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/issue"}},
+        "omitted": {"type": "integer", "minimum": 0}
+      }
+    }
+  ],
+  "$defs": {
+    "kind": {
+      "enum": ["headers_changed", "column_missing", "row_added", "row_missing", "row_moved", "field_missing", "field_invalid", "field_added", "field_removed", "field_changed"]
+    },
+    "state": {"enum": ["blank", "null", "absent", "string", "number", "boolean"]},
+    "position": {"type": "integer", "minimum": 1},
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "baseline": {"$ref": "#/$defs/position"},
+        "actual": {"$ref": "#/$defs/position"},
+        "field": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$"},
+        "before": {"$ref": "#/$defs/state"},
+        "after": {"$ref": "#/$defs/state"}
+      }
+    }
+  }
+}

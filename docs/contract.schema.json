@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Laravel Export Contracts v1",
+  "description": "Rules for comparing an approved export with a candidate. The PHP validator also checks references between keys, field definitions and paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "format", "key", "fields"],
+  "properties": {
+    "version": { "const": 1 },
+    "format": { "enum": ["csv", "tsv", "json", "xml"] },
+    "key": {
+      "description": "Logical names of the required, non-null, non-blank string or integer fields that together identify one row.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/name" },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "fields": {
+      "description": "Map each logical name to a rule. Only mapped fields are compared.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 256,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/field" }
+    },
+    "ordered": {
+      "description": "Report differences in row order.",
+      "type": "boolean",
+      "default": false
+    },
+    "maxIssues": {
+      "description": "Maximum number of individual issues included in the report.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 10
+    },
+    "headers": {
+      "description": "Exact column names in their expected order, including unmapped columns.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty", "type": "string", "pattern": "[^\\x00\\x09-\\x0b\\x0d\\x20]" }
+    },
+    "delimiter": {
+      "description": "One printable ASCII character other than a double quote, or a tab. Defaults to comma for CSV and tab for TSV.",
+      "type": "string",
+      "pattern": "^[\\t !#-~]$"
+    },
+    "encoding": {
+      "enum": ["UTF-8", "Windows-1252", "ISO-8859-1"],
+      "default": "UTF-8"
+    },
+    "nullMarker": {
+      "description": "Treat this exact cell value as null. Empty cells remain empty strings.",
+      "$ref": "#/$defs/nonEmpty"
+    },
+    "items": {
+      "description": "Dot path to the JSON array (empty path for a root array), or to each XML item including the root element.",
+      "type": "string"
+    },
+    "namespaces": {
+      "description": "Map XML path prefixes to namespace URIs.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^(?:[A-Za-z_]|[^\\x00-\\x7F])(?:[A-Za-z0-9_-]|[^\\x00-\\x7F])*$" },
+      "additionalProperties": { "type": "string", "pattern": "^[^\\x00-\\x20]+$" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "format": { "enum": ["csv", "tsv"] } } },
+      "then": { "properties": { "items": false } },
+      "else": {
+        "properties": { "headers": false, "delimiter": false, "encoding": false, "nullMarker": false }
+      }
+    },
+    {
+      "if": { "properties": { "format": { "const": "json" } } },
+      "then": {
+        "properties": {
+          "items": { "type": "string", "default": "", "pattern": "^(?:[^.\\x00]+(?:\\.[^.\\x00]+)*)?$" },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": { "path": { "type": "string", "pattern": "^[^.\\x00]+(?:\\.[^.\\x00]+)*$" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "format": { "const": "xml" } } },
+      "then": {
+        "required": ["items"],
+        "properties": { "items": { "$ref": "#/$defs/nonEmpty" } }
+      },
+      "else": { "properties": { "namespaces": false } }
+    }
+  ],
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$" },
+    "nonEmpty": { "type": "string", "pattern": "^[^\\x00]+$" },
+    "strings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonEmpty" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Column name or item-relative dot path. Defaults to the logical field name.",
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "type": {
+          "enum": ["string", "decimal", "currency", "date", "integer", "boolean"],
+          "default": "string"
+        },
+        "required": {
+          "description": "Require the field to be present in each row.",
+          "type": "boolean",
+          "default": true
+        },
+        "nullable": { "type": "boolean", "default": false },
+        "allowBlank": { "description": "Defaults to true only for non-key strings without oneOf. Must be false for identity fields.", "type": "boolean" },
+        "oneOf": {
+          "description": "Allowed nonempty string or currency values.",
+          "$ref": "#/$defs/strings"
+        },
+        "scale": {
+          "description": "Exact number of digits after the decimal point.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "tolerance": {
+          "description": "Maximum absolute decimal difference allowed, written as a nonnegative string with no more fractional digits than the scale.",
+          "type": "string",
+          "default": "0",
+          "pattern": "^[0-9]+(?:\\.[0-9]{1,18})?$"
+        },
+        "compare": {
+          "description": "Set to false to validate this field without comparing its value.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "decimal" } } },
+          "then": { "required": ["scale"], "properties": { "scale": true } },
+          "else": { "properties": { "scale": false, "tolerance": false } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["string", "currency"] } } },
+          "else": { "properties": { "oneOf": false } }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "format": "csv",
+  "key": ["sku"],
+  "headers": ["sku", "case_price", "currency", "availability", "updated_at"],
+  "fields": {
+    "sku": { "allowBlank": false },
+    "case_price": { "type": "decimal", "scale": 2, "allowBlank": false },
+    "currency": { "type": "currency", "oneOf": ["GBP"], "allowBlank": false },
+    "availability": { "oneOf": ["in_stock", "out_of_stock"], "allowBlank": false }
+  }
+}
